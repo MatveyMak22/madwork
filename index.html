@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>madwork</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f0f0f">
+
+<style>
+/* ===== RESET ===== */
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: #0f0f0f;
+  color: #fff;
+  font-family: Arial, sans-serif;
+}
+
+/* ===== SPLASH ===== */
+#splash {
+  position: fixed;
+  inset: 0;
+  background: #0f0f0f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  letter-spacing: 2px;
+  z-index: 999;
+}
+
+/* ===== HEADER ===== */
+header {
+  display: flex;
+  height: 56px;
+  background: #161616;
+}
+
+button {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 18px;
+}
+
+/* ===== TV / TABLET ===== */
+@media (min-width: 900px) {
+  header { height: 72px; }
+  button { font-size: 22px; }
+}
+
+/* ===== WEBVIEW / IFRAME ===== */
+iframe {
+  width: 100%;
+  height: calc(100vh - 56px);
+  border: none;
+  background: #000;
+}
+
+@media (min-width: 900px) {
+  iframe {
+    height: calc(100vh - 72px);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="splash">MADWORK</div>
+
+<header>
+  <button onclick="openSite('yt')">YouTube</button>
+  <button onclick="openSite('kp')">Кинопоиск</button>
+</header>
+
+<iframe id="view" allowfullscreen></iframe>
+
+<script>
+/* ===== URLs ===== */
+var URL_YT = "https://m.youtube.com";
+var URL_KP = "https://www.kinopoisk.ru";
+
+/* ===== STATE ===== */
+var frame = document.getElementById("view");
+var last = localStorage.getItem("last_url") || URL_YT;
+frame.src = last;
+
+/* ===== LOAD ===== */
+function openSite(type) {
+  var url = (type === "kp") ? URL_KP : URL_YT;
+  localStorage.setItem("last_url", url);
+  frame.src = url;
+}
+
+/* ===== SPLASH HIDE ===== */
+setTimeout(function () {
+  document.getElementById("splash").style.display = "none";
+}, 800);
+
+/* ===== SERVICE WORKER ===== */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js");
+}
+</script>
+
+</body>
+</html>
