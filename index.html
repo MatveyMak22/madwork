@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+      content="width=device-width, initial-scale=1.0">
 <title>madwork</title>
 
 <link rel="manifest" href="manifest.json">
@@ -11,7 +11,9 @@
 
 <style>
 /* ===== RESET ===== */
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 html, body {
   margin: 0;
   padding: 0;
@@ -25,48 +27,85 @@ html, body {
 #splash {
   position: fixed;
   inset: 0;
-  background: #0f0f0f;
+  background: radial-gradient(circle at center, #1a1a1a, #0f0f0f);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 32px;
-  letter-spacing: 2px;
-  z-index: 999;
+  font-size: 42px;
+  letter-spacing: 4px;
+  z-index: 10;
 }
 
-/* ===== HEADER ===== */
-header {
+/* ===== MAIN ===== */
+.main {
+  height: 100%;
   display: flex;
-  height: 56px;
-  background: #161616;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
-button {
-  flex: 1;
-  background: transparent;
-  border: none;
-  color: #fff;
-  font-size: 18px;
+/* ===== LOGO ===== */
+.logo {
+  font-size: 40px;
+  letter-spacing: 6px;
+  margin-bottom: 40px;
 }
 
-/* ===== TV / TABLET ===== */
+/* ===== CARDS ===== */
+.cards {
+  display: flex;
+  gap: 32px;
+}
+
+/* TV / TABLET */
 @media (min-width: 900px) {
-  header { height: 72px; }
-  button { font-size: 22px; }
-}
-
-/* ===== WEBVIEW / IFRAME ===== */
-iframe {
-  width: 100%;
-  height: calc(100vh - 56px);
-  border: none;
-  background: #000;
-}
-
-@media (min-width: 900px) {
-  iframe {
-    height: calc(100vh - 72px);
+  .cards {
+    gap: 64px;
   }
+}
+
+.card {
+  width: 220px;
+  height: 140px;
+  background: linear-gradient(135deg, #202020, #121212);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  cursor: pointer;
+  outline: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Tablet / TV */
+@media (min-width: 900px) {
+  .card {
+    width: 320px;
+    height: 200px;
+    font-size: 28px;
+  }
+}
+
+/* Hover / Focus (мышь + пульт) */
+.card:hover,
+.card:focus {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 4px #ff6a00;
+}
+
+/* Active */
+.card:active {
+  transform: scale(1.03);
+}
+
+/* ===== FOOTER ===== */
+.footer {
+  position: absolute;
+  bottom: 24px;
+  opacity: 0.5;
+  font-size: 12px;
 }
 </style>
 </head>
@@ -75,36 +114,52 @@ iframe {
 
 <div id="splash">MADWORK</div>
 
-<header>
-  <button onclick="openSite('yt')">YouTube</button>
-  <button onclick="openSite('kp')">Кинопоиск</button>
-</header>
+<div class="main">
+  <div class="logo">MADWORK</div>
 
-<iframe id="view" allowfullscreen></iframe>
+  <div class="cards">
+    <div class="card"
+         tabindex="0"
+         onclick="openSite('yt')"
+         onkeydown="key(event,'yt')">
+      YouTube
+    </div>
+
+    <div class="card"
+         tabindex="0"
+         onclick="openSite('kp')"
+         onkeydown="key(event,'kp')">
+      Кинопоиск
+    </div>
+  </div>
+
+  <div class="footer">media launcher</div>
+</div>
 
 <script>
-/* ===== URLs ===== */
-var URL_YT = "https://m.youtube.com";
-var URL_KP = "https://www.kinopoisk.ru";
+var YT = "https://m.youtube.com";
+var KP = "https://www.kinopoisk.ru";
 
-/* ===== STATE ===== */
-var frame = document.getElementById("view");
-var last = localStorage.getItem("last_url") || URL_YT;
-frame.src = last;
-
-/* ===== LOAD ===== */
+/* Open site */
 function openSite(type) {
-  var url = (type === "kp") ? URL_KP : URL_YT;
+  var url = (type === "kp") ? KP : YT;
   localStorage.setItem("last_url", url);
-  frame.src = url;
+  location.href = url;
 }
 
-/* ===== SPLASH HIDE ===== */
+/* Keyboard / TV remote */
+function key(e, type) {
+  if (e.key === "Enter" || e.key === " ") {
+    openSite(type);
+  }
+}
+
+/* Splash hide */
 setTimeout(function () {
   document.getElementById("splash").style.display = "none";
-}, 800);
+}, 900);
 
-/* ===== SERVICE WORKER ===== */
+/* Service Worker */
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("service-worker.js");
 }
